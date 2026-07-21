@@ -1,0 +1,41 @@
+import bpy
+import math
+
+track = bpy.data.objects.get("NeonGatePath")
+cameraPath = bpy.data.objects.get("CameraPath")
+
+modifier = next((mod for mod in track.modifiers if mod.type == "NODES"), None)
+
+values = {
+    item.name: modifier.get(item.identifier, item.default_input)
+    for item in modifier.node_group.interface.items_tree
+    if item.item_type == "SOCKET" and item.in_out == "INPUT"
+}
+
+pointCount = int(values["track resolution"])
+
+curveData = cameraPath.data
+
+while curveData.splines:
+    curveData.splines.remove(curveData.splines[0])
+
+curveData.dimensions = "3D"
+spline = curveData.splines.new("POLY")
+spline.points.add(pointCount - 1)
+spline.use_cyclic_u = True
+
+for index, point in enumerate(spline.points):
+    angle = math.tau * index / pointCount
+
+    x = values["Width"] * math.cos(angle)
+    y = values["Depth"] * math.sin(angle)
+
+    z = values["Base Height"] + values["Wave Height"] * math.sin(
+        values["Wave Count"] * angle
+    )
+
+    point.co = (x, y, z, 1.0)
+
+cameraPath.matrix_world = track.matrix_world.copy()
+cameraPath.display_type = "WIRE"
+cameraPath.hide_render = True
