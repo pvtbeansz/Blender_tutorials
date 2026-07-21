@@ -12,7 +12,7 @@ values = {
     if item.item_type == "SOCKET" and item.in_out == "INPUT"
 }
 
-pointCount = int(values["track resolution"])
+pointCount = int(values["Track Resolution"])
 
 curveData = cameraPath.data
 
